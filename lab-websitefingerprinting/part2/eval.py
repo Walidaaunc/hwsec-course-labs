@@ -22,7 +22,7 @@ def eval():
         ### TODO: Exercise 2-5
         ### 2. Split data into X_train, X_test, y_train, y_test with train_test_split
         X_train, X_test, y_train, y_test = (
-            train_test_split(traces, labels, test_size=0.2, random_state=i, stratify=labels))
+            train_test_split(traces, labels, test_size=0.2, stratify=labels))
 
         ### 3. Train classifier with X_train and y_train
         clf = RandomForestClassifier(n_estimators=100)
