@@ -54,7 +54,7 @@ To compute statistics, we extended the analysis code from Part 2.1 and applied i
 
 When comparing websites, Google exhibited the highest central tendency, with both the mean and median slightly exceeding the aggregate values. Additionally, Google's traces demonstrated the most consistent behavior, as indicated by the smallest variance and standard deviation. In contrast, The New York Times produced slightly lower overall measurements, with the lowest mean and median, and showed greater variability, reflected in the largest variance and standard deviation.
 
-In summary, Google traces had the highest mean and median, while NYTimes traces showed the highest variability. The computed statistics are summarized in the table below, rounded to two decimal places.
+The computed statistics are summarized in the table below, rounded to two decimal places.
 
 |    Measurements    | Aggregate | Google  | NYTimes |
 |:------------------:|:---------:|:-------:|:-------:|
