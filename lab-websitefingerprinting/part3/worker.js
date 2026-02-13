@@ -25,8 +25,6 @@ function record() {
 
   for (let i = 0; i < K; i++) { // Records K values (1 per window)
     let counter = 0;
-    let temp = 0;
-
     start = performance.now();
 
     do {

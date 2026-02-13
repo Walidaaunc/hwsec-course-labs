@@ -26,7 +26,7 @@ opts = parser.parse_args()
 if os.path.exists(opts.out_filename):
     print(f"WARNING: Data already exists at {opts.out_filename}. What do you want to do?")
     res = input("[C]ancel [O]verwrite ").lower()
-    
+
     if res == "o":
         os.remove(opts.out_filename)
     else:
