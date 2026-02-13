@@ -36,7 +36,7 @@ On the Lenovo ThinkPad T14 Gen 3 (12th Gen Intel Core i7-1260P) used to run this
 
 Since the sweep-counting attack requires allocating a buffer equal in size to the LLC, we constructed a buffer of the same size as the L3 cache. The buffer size is determined by the number of cache lines multiplied by the cache line size. Specifically, each cache line can hold 64 bytes / 8 bytes = 8 double-precision values, and the total number of cache lines is 18 MB / 64 bytes.
 
-More specifically, the sweep accesses **N = 281,250 addresses**, corresponding to one address per 64-byte cache line in the 18 MB buffer. Each iteration advances by 8 double-precision (64-bit) elements, ensuring that each access targets a new cache line.
+More specifically, the sweep accesses **N = 294,912 addresses**, corresponding to one address per 64-byte cache line in the 18 MB buffer. Each iteration advances by 8 double-precision (64-bit) elements, ensuring that each access targets a new cache line.
 
 Drawing inspiration from the paper "There's Always a Bigger Fish: A Clarifying Analysis of a Machine-Learning-Assisted Side-Channel Attack," we set **P to 5 milliseconds**. Deviating from this value led to degraded results. Increasing P produced smoother but larger segments, resulting in a loss of detail, while decreasing P yielded a greater number of smaller segments that were harder to interpret. In the latter case, stronger segments tended to dominate, obscuring the distinction between different user actions.
 
@@ -54,7 +54,7 @@ To compute statistics, we extended the analysis code from Part 2.1 and applied i
 
 When comparing websites, Google exhibited the highest central tendency, with both the mean and median slightly exceeding the aggregate values. Additionally, Google's traces demonstrated the most consistent behavior, as indicated by the smallest variance and standard deviation. In contrast, The New York Times produced slightly lower overall measurements, with the lowest mean and median, and showed greater variability, reflected in the largest variance and standard deviation.
 
-The computed statistics are summarized in the table below, rounded to two decimal places.
+The computed statistics are listed in the table below, rounded to two decimal places.
 
 |    Measurements    | Aggregate | Google  | NYTimes |
 |:------------------:|:---------:|:-------:|:-------:|
