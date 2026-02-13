@@ -53,7 +53,7 @@ function measureNLines() {
       times.push(end - start);
     }
 
-    // Sorts the array and computes the median by averaging the two middle values.
+    // Sorts the array and computes the median by averaging the two middle values
     times.sort((a, b) => a - b); // Sorts the measurements in ascending order
     const mid = runs / 2;
     const median = (times[mid - 1] + times[mid]) / 2;

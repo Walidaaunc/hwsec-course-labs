@@ -2,11 +2,11 @@
 
 **Report your browser version, CPU type, cache size, RAM amount, and OS. We use this information to learn about the attack’s behavior on different machines.**
 
-- Browser: Google Chrome
-- CPU: Apple M4 Pro Chip
+- Browser:
+- CPU:
 - Cache sizes:
-- RAM: LPDDR5 24 GB Ram
-- OS: macOS Sequoia 15.7.3
+- RAM:
+- OS:
 
 ## 1-2
 
@@ -30,13 +30,13 @@
 On Google Chrome, performance.now() returns timestamps in milliseconds but appears to have microsecond-level resolution. After several dozen measurements, its granularity never dropped below ~100 microseconds (μs), excluding zero values. To reliably measure time differences using performance.now(), roughly 10,000 cache accesses were required (at least on the M4 Mac Pro).
 ## 2-2
 
-**Report important parameters used in your attack. For each sweep operation, you access N addresses, and you count the number of sweep operations within a time interval P ms. What values of N and P do you use? How do you choose N? Why do not you choose P to be larger or smaller?**
+**Report important parameters used in your attack. For each sweep operation, you access N addresses, and you count the number of sweep operations within a time interval P ms. What values of N and P do you use? How do you choose N? Why do you not choose P to be larger or smaller?**
 
-On the M4 MacBook Pro used to run this code, the CPU architecture shares the L2 cache across cores rather than using a separate L3 cache. As a result, the L2 cache serves as the last-level cache (LLC). To determine its size, we queried the system using 'sysctl hw.l2cachesize', which reported 4,194,304 bytes (exactly 4 MB). In addition, as established in Part 1, the cache line (block) size on the M4 MacBook Pro is 128 bytes, obtained via 'sysctl hw.cachelinesize'. Because JavaScript numbers are represented in double-precision 64-bit format, each element occupies 8 bytes.
+On the Lenovo ThinkPad T14 Gen 3 (12th Gen Intel Core i7-1260P) used to run this code, the CPU architecture shares the L3 cache, which serves as the last-level cache (LLC). Its size is reported as 18,874,368 bytes (exactly 18 MB). In addition, the cache line (block) size is 64 bytes. Because JavaScript numbers are represented in double-precision 64-bit format, each element occupies 8 bytes.
 
-Since the sweep-counting attack requires allocating a buffer equal in size to the LLC, we constructed a buffer of the same size as the L2 cache. The buffer size is determined by the number of cache lines multiplied by the cache line size. Specifically, each cache line can hold 128 bytes / 8 bytes = 16 double-precision values, and the total number of cache lines is 4 MB / 128 bytes.
+Since the sweep-counting attack requires allocating a buffer equal in size to the LLC, we constructed a buffer of the same size as the L3 cache. The buffer size is determined by the number of cache lines multiplied by the cache line size. Specifically, each cache line can hold 64 bytes / 8 bytes = 8 double-precision values, and the total number of cache lines is 18 MB / 64 bytes.
 
-More specifically, the sweep accesses **N = 32,768 addresses**, corresponding to one address per 128-byte cache line in the 4 MB buffer. Each iteration advances by 16 double-precision (64-bit) elements, ensuring that each access targets a new cache line.
+More specifically, the sweep accesses **N = 281,250 addresses**, corresponding to one address per 64-byte cache line in the 18 MB buffer. Each iteration advances by 8 double-precision (64-bit) elements, ensuring that each access targets a new cache line.
 
 Drawing inspiration from the paper "There's Always a Bigger Fish: A Clarifying Analysis of a Machine-Learning-Assisted Side-Channel Attack," we set **P to 5 milliseconds**. Deviating from this value led to degraded results. Increasing P produced smoother but larger segments, resulting in a loss of detail, while decreasing P yielded a greater number of smaller segments that were harder to interpret. In the latter case, stronger segments tended to dominate, obscuring the distinction between different user actions.
 
@@ -48,40 +48,38 @@ Drawing inspiration from the paper "There's Always a Bigger Fish: A Clarifying A
 
 ## 2-4
 
-**Use the Python code we provided in Part 2.1 to analyze simple statistics (mean, median, etc.) on the traces from google.com and nytimes.com. Report the statistic numbers.**
+**Use the Python code we provided in Part 2.1 to analyze simple statistics (mean, median, etc.) on the traces from Google.com and nytimes.com. Report the statistic numbers.**
 
-To compute simple statistics, we applied and expanded on the analysis code from Part 2.1 to the collected traces and examined both aggregate results and results grouped by website label. Across all traces, the measurements were centered in the mid-350 range, with a moderate spread, indicating consistent but nontrivial variability in the traffic traces.
+To compute statistics, we extended the analysis code from Part 2.1 and applied it to the collected traces, examining both aggregate results and results grouped by website label.
 
-When comparing websites, Google exhibited the highest central tendency, with both the mean and median slightly higher than the aggregate values. Google's traces also showed marginally higher variability, as reflected by the largest variance and standard deviation. In contrast, The NY Times produced slightly lower overall measurements, with the lowest mean and median, and demonstrated the most consistent behavior, with the smallest variance and standard deviation and a narrower range of values.
+When comparing websites, Google exhibited the highest central tendency, with both the mean and median slightly exceeding the aggregate values. Additionally, Google's traces demonstrated the most consistent behavior, as indicated by the smallest variance and standard deviation. In contrast, The New York Times produced slightly lower overall measurements, with the lowest mean and median, and showed greater variability, reflected in the largest variance and standard deviation.
 
-In summary, Google traces had the highest mean and median, while NYTimes traces showed the lowest variability. Overall variability was similar across datasets, with standard deviations consistently in the 18-19 range. The computed statistics are summarized in the table below, rounded to two decimal places.
+In summary, Google traces had the highest mean and median, while NYTimes traces showed the highest variability. The computed statistics are summarized in the table below, rounded to two decimal places.
 
-|    Measurements    | Aggregate |  Google   |   NYTimes    |
-|:------------------:|:---------:|:---------:|:------------:|
-|        Mean        |  350.63   |  352.50   |    348.75    |
-|       Median       |    356    |    358    |     353      |
-|       Range        | 124 - 389 | 124 - 389 |  234 - 383   |
-|        IQR         | 341 - 364 | 344 - 365 | 339.75 - 362 |
-|      Variance      |  351.75   |  353.04   |    343.43    |
-| Standard Deviation |   18.75   |   18.79   |    18.53     |
+|    Measurements    | Aggregate | Google  | NYTimes |
+|:------------------:|:---------:|:-------:|:-------:|
+|        Mean        |   9.23    |  10.16  |  8.31   |
+|       Median       |    10     |   11    |    8    |
+|       Range        |  1 - 15   | 1 - 15  | 1 - 14  |
+|        IQR         |  7 - 11   | 10 - 11 | 6 - 10  |
+|      Variance      |   4.51    |  2.73   |  4.58   |
+| Standard Deviation |   2.12    |  1.65   |  2.14   |
 
 ## 2-6
 
 **Include your classification results in your report.**
 
-The following classification results were obtained using Selenium on macOS Sequoia 15.7.3 with Google Chrome version 144.0.7559.110 (Official Build, arm64).
-
 ```
                              precision    recall  f1-score   support
 
-     https://www.amazon.com       0.84      0.90      0.87        40
-https://www.andrewkwong.org       0.75      0.97      0.85        40
-     https://www.google.com       0.87      0.68      0.76        40
-    https://www.youtube.com       0.88      0.75      0.81        40
+     https://www.amazon.com       0.97      0.97      0.97        40
+https://www.andrewkwong.org       0.95      0.88      0.91        40
+     https://www.google.com       0.88      0.93      0.90        40
+    https://www.youtube.com       0.98      1.00      0.99        40
 
-                   accuracy                           0.82       160
-                  macro avg       0.84      0.82      0.82       160
-               weighted avg       0.84      0.82      0.82       160
+                   accuracy                           0.94       160
+                  macro avg       0.94      0.94      0.94       160
+               weighted avg       0.94      0.94      0.94       160
 ```
 
 ## 3-2
@@ -89,13 +87,24 @@ https://www.andrewkwong.org       0.75      0.97      0.85        40
 **Include your new accuracy results for the modified attack code in your report.**
 
 ```
+                             precision    recall  f1-score   support
 
+     https://www.amazon.com       1.00      0.88      0.93        40
+https://www.andrewkwong.org       0.97      0.95      0.96        40
+     https://www.google.com       0.89      1.00      0.94        40
+    https://www.youtube.com       0.98      1.00      0.99        40
+
+                   accuracy                           0.96       160
+                  macro avg       0.96      0.96      0.96       160
+               weighted avg       0.96      0.96      0.96       160
 ```
-
-
-
 
 ## 3-3
 
 **Compare your accuracy numbers between Part 2 and 3. Does the accuracy decrease in Part 3? Do you think that our “cache-occupancy” attack actually exploits a cache side channel? If not, take a guess as to possible root causes of the modified attack.**
 
+Removing the cache sweep from the inner loop led to improved classification accuracy, despite a substantial reduction in cache accesses. In Part 3's code, the loop simply increments a counter and accesses local variables. These findings suggest that the information leakage does not originate from the cache.
+
+Lecture 6 (ML-Assisted Browser Attacks) demonstrated that interrupts, rather than the cache, are the primary source of leakage. System interrupts are mechanisms by which hardware notifies the CPU of events requiring immediate attention from the processor. During interrupt handling, the currently running process is suspended, which prevents the attacker's counter from incrementing. Consequently, the attacker can infer the occurrence of an interrupt by observing gaps in counter progress.
+
+As the victim loads a website, interrupts (including network events, rendering updates, or other I/O operations) are generated, resulting in the attacker experiencing more frequent context switches. These context switches introduce observable timing gaps that can be exploited as a side channel.
