@@ -23,17 +23,6 @@ function record() {
 
   // TODO (Exercise 3-1): Record data for 5 seconds and save values to T.
 
-  // In the Intel Core i7-1260P Processor, the L3 cache acts as the last cache level before data is retrieved from RAM
-  const LAST_LEVEL_CACHE_SIZE = 18874368; // Shared L3 cache size in bytes (18 MB)
-  const CACHE_LINE_BYTES = 64; // Intel Core i7-1260P Processor uses a 64-byte cache line size
-  const DOUBLE_BYTES = 8; // JavaScript numbers are always stored in double-precision, 64-bit binary format
-
-  const LINE_SIZE = CACHE_LINE_BYTES / DOUBLE_BYTES;
-  const NUM_OF_CACHE_LINES = LAST_LEVEL_CACHE_SIZE / CACHE_LINE_BYTES;
-
-  // Buffer sized to LLC
-  const BUFFER = new Float64Array(NUM_OF_CACHE_LINES * LINE_SIZE).fill(-1);
-
   for (let i = 0; i < K; i++) { // Records K values (1 per window)
     let counter = 0;
     let temp = 0;
