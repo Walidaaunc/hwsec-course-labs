@@ -22,31 +22,31 @@ function measureNLines() {
   let result = [];
 
   // TODO: Exercise 1-1
-  const CACHE_LINE_BYTES = 128; // Apple Silicon uses a 128-byte cache line size
-  const DOUBLE_BYTES = 8; // JavaScript numbers are always stored in double-precision, 64-bit binary format
+  const CACHE_LINE_SIZE = 128; // Apple M4 uses a 128-byte cache line size
+  const DOUBLE_SIZE = 8; // JavaScript numbers are always stored in 64-bit binary format
 
-  // Since a 128-byte cache line holds 16 elements of an 8-byte data type, the stride should jump 16 elements
-  const LINE_SIZE = CACHE_LINE_BYTES / DOUBLE_BYTES;
+  // Since a 128-byte cache line can hold 16 elements of an 8-byte data type, the stride should jump 16 elements
+  const DIGITS_PER_CACHE_LINE = CACHE_LINE_SIZE / DOUBLE_SIZE;
 
   // The 10 million line case was excluded because it resulted in an "Array buffer allocation failed" error
   const cacheLinesToMeasure = [1, 10, 100, 1000, 10000, 100000, 1000000];
   const MAX_LINES = Math.max(...cacheLinesToMeasure);
 
   // A single contiguous buffer large enough to process the measurement of 1 million cache lines
-  const BUFFER_SIZE = runs * MAX_LINES * LINE_SIZE;
+  const BUFFER_SIZE = runs * MAX_LINES * DIGITS_PER_CACHE_LINE;
   const BUFFER = new Float64Array(BUFFER_SIZE).fill(-1);
 
   for (const numberOfCacheLines of cacheLinesToMeasure) {
     let times = [];
-    let val = 0;
+    let dummyValue = 0;
 
     for (let run = 0; run < runs; run++) {
       // The base serves as the stride, with each run allocated enough memory to iterate over 1 million cache lines
-      const base = run * MAX_LINES * LINE_SIZE;
+      const base = run * MAX_LINES * DIGITS_PER_CACHE_LINE;
       const start = performance.now();
 
       for (let currentCacheLine = 0; currentCacheLine < numberOfCacheLines; currentCacheLine++) {
-        val += BUFFER[base + currentCacheLine * LINE_SIZE];
+        dummyValue += BUFFER[base + currentCacheLine * DIGITS_PER_CACHE_LINE];
       }
 
       const end = performance.now();
