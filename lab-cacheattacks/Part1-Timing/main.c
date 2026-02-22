@@ -51,7 +51,7 @@ int main (int ac, char **av) {
     //
     for (int i=0; i<SAMPLES; i++){
         clflush((void *) target_buffer);    // Flushes the target cache line
-        lfence();   // Prevents out-of-order executions from impacting timing accuracy
+        lfence();   // Prevents an out-of-order execution from impacting timing accuracy
         dram_latency[i] = measure_one_block_access_time((uint64_t)target_buffer);
     }
 
@@ -78,7 +78,7 @@ int main (int ac, char **av) {
         // Also, writing to and reading from a cache line ensures it is brought to L1,
         // which is more effective than doing either operation alone
         for (int j = 0; j < num_eviction_lines_l1; j++) {
-            // Advances by 8 elements per iteration, resulting in the advancement of exactly 64 bytes
+            // Advances by 8 elements per iteration, resulting in the advancement of exactly 64 bytes;
             // ensures a one full cache line sweep per iteration
             eviction_buffer[j * 8] = 1;    // Writes to the eviction buffer
             tmp = eviction_buffer[j * 8];   // Reads the eviction buffer
