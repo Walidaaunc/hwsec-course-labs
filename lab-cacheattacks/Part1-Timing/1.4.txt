@@ -1,0 +1,5 @@
+If only distinct cache lines are accessed and these lines are uniformly distributed across all cache sets, such that no set experiences conflicts and the number of cache lines mapping to any set does not exceed its associativity, the total number of cache lines required to fill a cache level equals the product of the number of sets and the associativity.
+
+According to the values in 1.2.txt, the L2 cache consists of 1024 sets with 16-way associativity, for a capacity of 1024 x 16 = 16,384 cache lines.
+
+The L3 cache consists of 16,384 sets with 11-way associativity, for a capacity of 16,384 x 11 = 180,224 cache lines.
