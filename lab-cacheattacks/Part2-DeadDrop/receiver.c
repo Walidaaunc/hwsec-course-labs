@@ -9,7 +9,7 @@
 #define L2_SIZE 1048576
 #define L2_ASSOCIATIVITY 16
 #define L2_NUM_OF_SETS  (L2_SIZE / (L2_ASSOCIATIVITY * CACHE_LINE_SIZE))
-#define L2_L3_THRESHOLD 122     // (Threshold from 1.5.txt) + 4
+#define L2_L3_THRESHOLD 120     // (Threshold from 1.5.txt) + 2
 
 int main(int argc, char **argv)
 {
@@ -86,7 +86,7 @@ int main(int argc, char **argv)
 
         if (strncmp(new_secret_value, old_secret_value, NUM_BITS) != 0) {
             stable_count++;
-            if (stable_count > 40) {    // Ensures that the value stabilizes
+            if (stable_count > 50) {    // Ensures that the value stabilizes
                 long current_value = strtol(new_secret_value, NULL, 2);
                 if (current_value != 0) {
                     printf("%ld\n", strtol(new_secret_value, NULL, 2));
