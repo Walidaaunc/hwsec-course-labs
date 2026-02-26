@@ -11,6 +11,21 @@
 #define L2_NUM_OF_SETS  (L2_SIZE / (L2_ASSOCIATIVITY * CACHE_LINE_SIZE))
 #define L2_L3_THRESHOLD 120     // (Threshold from 1.5.txt) + 2
 
+// Iterates through the frequency array to find which value has the highest count
+int mode(int frequency[], int length) {
+    int max_count = 0;
+    int most_frequent_value = 0;
+
+    for (int i = 0; i < length; i++) {
+        if (frequency[i] > max_count) {
+            max_count = frequency[i];
+            most_frequent_value = i;
+        }
+    }
+
+    return most_frequent_value;
+}
+
 int main(int argc, char **argv)
 {
 	// Put your covert channel setup code here
@@ -37,9 +52,16 @@ int main(int argc, char **argv)
         }
     }
 
-    char old_secret_value[NUM_BITS] = {'0', '0', '0', '0', '0', '0', '0', '0'};
-    char new_secret_value[NUM_BITS] = {'0', '0', '0', '0', '0', '0', '0', '0'};
+    char old_secret_value[NUM_BITS + 1] = {'0', '0', '0', '0', '0', '0', '0', '0'};
+    char new_secret_value[NUM_BITS + 1] = {'0', '0', '0', '0', '0', '0', '0', '0'};
+    old_secret_value[NUM_BITS] = '\0';
+    new_secret_value[NUM_BITS] = '\0';
+
     int stable_count = 0;
+	bool found_throwaway_value = false;
+
+    int frequency[256];
+    memset(frequency, 0, sizeof(frequency));
 
 	printf("Please press enter.\n");
 
@@ -86,18 +108,36 @@ int main(int argc, char **argv)
 
         if (strncmp(new_secret_value, old_secret_value, NUM_BITS) != 0) {
             stable_count++;
-            if (stable_count > 50) {    // Ensures that the value stabilizes
-                long current_value = strtol(new_secret_value, NULL, 2);
-                if (current_value != 0) {
-                    printf("%ld\n", strtol(new_secret_value, NULL, 2));
+            int index = strtol(new_secret_value, NULL, 2);
+            frequency[index]++;
+
+            // Ensures that the value stabilizes
+            if (stable_count > 500 && found_throwaway_value) {
+                int current_value = mode(frequency, 256);
+                if (frequency[current_value] > 0 && current_value != 0) {
+                    printf("%d\n", current_value);
                     fflush(stdout);
                 }
 
-                memcpy(old_secret_value, new_secret_value, NUM_BITS);
+                for (int i = 0; i < NUM_BITS; i++) {
+                    old_secret_value[NUM_BITS - 1 - i] = ((current_value >> i) & 1) ? '1' : '0';
+                }
+
+                memset(frequency, 0, sizeof(frequency));
+                stable_count = 0;
+            } else if (stable_count > 1000 && !found_throwaway_value) {
+                // Ignores the leading garbage value
+                int current_value = mode(frequency, 256);
+                if (current_value == 255) {
+                    found_throwaway_value = true;
+                }
+
+                memset(frequency, 0, sizeof(frequency));
                 stable_count = 0;
             }
         } else {    //  Radio silence (i.e., no activity detected) indicates no change
             stable_count = 0;
+            memset(frequency, 0, sizeof(frequency));
         }
 	}
 
@@ -105,5 +145,3 @@ int main(int argc, char **argv)
 	printf("Receiver finished.\n");
 	return 0;
 }
-
-
