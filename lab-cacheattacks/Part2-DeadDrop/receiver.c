@@ -141,7 +141,7 @@ int main(int argc, char **argv)
         } else {    //  Radio silence (i.e., no activity detected) indicates no change
             silence_count++;
             // Ensures a clean state reset by requiring a sustained low signal before allowing
-            // the next byte to be processed
+            // the next value to be processed
             if (silence_count > 1500) {
                 stable_count = 0;
                 memset(frequency, 0, sizeof(frequency));
