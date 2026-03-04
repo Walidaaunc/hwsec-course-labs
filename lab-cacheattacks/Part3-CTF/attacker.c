@@ -100,9 +100,9 @@ int main(int argc, char const *argv[]) {
                 frequency[shuffled_set]++;
             }
 
-            // Ensures all memory operations from the Probe stage complete before the Prime stage begins
-            // This further improves flag detection accuracy by preventing memory reordering across iterations
-            asm volatile("mfence");
+            // Ensures all instructions from the Probe stage complete before the subsequent Prime stage begins
+            // This further improves flag detection accuracy by preventing out-of-order execution across iterations
+            asm volatile("cpuid" : : : "rax", "rbx", "rcx", "rdx");
         }
     }
 
