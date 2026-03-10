@@ -7,7 +7,7 @@
 #define L2_SIZE 1048576
 #define L2_ASSOCIATIVITY 16
 #define L2_NUM_OF_SETS  (L2_SIZE / (L2_ASSOCIATIVITY * CACHE_LINE_SIZE))
-#define L2_L3_THRESHOLD 120     // (Threshold from 1.5.txt) + 2
+#define L2_L3_THRESHOLD 120     // 118 (Threshold from 1.5.txt) + 2
 
 // Iterates through the frequency array to find which value has the highest count
 int mode(int frequency[], int length) {
@@ -96,7 +96,8 @@ int main(int argc, char const *argv[]) {
                 }
             }
 
-            if (slow_fetch) {
+            // This helps filter out evictions stemming from system noise (e.g., context switches)
+            if (slow_fetch > 0 && slow_fetch <= L2_ASSOCIATIVITY / 2) {
                 frequency[shuffled_set]++;
             }
 
