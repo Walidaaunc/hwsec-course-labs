@@ -61,10 +61,10 @@ int main (int ac, char **av) {
     //
 
     // Allocates a buffer large enough to evict both L1 AND L2 caches.
-    // Empirically, we use 1.5x the number of cache lines to increase the likelihood of full eviction
-    size_t num_eviction_lines_l1 = (size_t) (NUM_CACHE_LINES_L1 * 1.5);
-    size_t num_eviction_lines_l2 = (size_t) ((NUM_CACHE_LINES_L1 + NUM_CACHE_LINES_L2) * 1.5);
-    eviction_buffer = (uint64_t *) malloc(num_eviction_lines_l2 * 8 * sizeof(uint64_t));
+    // Empirically, we use 2x the number of cache lines to increase the likelihood of full eviction
+    size_t num_eviction_lines_l1 = (size_t) (NUM_CACHE_LINES_L1 * 2);
+    size_t num_eviction_lines_l2 = (size_t) ((NUM_CACHE_LINES_L1 + NUM_CACHE_LINES_L2) * 2);
+    eviction_buffer = (uint64_t *) malloc(num_eviction_lines_l2 * CACHE_LINE_SIZE);
 
     if (eviction_buffer == NULL) {
         perror("Unable to malloc");
@@ -80,10 +80,11 @@ int main (int ac, char **av) {
         for (int j = 0; j < num_eviction_lines_l1; j++) {
             // Advances by 8 elements per iteration, resulting in the advancement of exactly 64 bytes;
             // ensures a one full cache line sweep per iteration
-            eviction_buffer[j * 8] = 1;    // Writes to the eviction buffer
+            eviction_buffer[j * 8] ^= 1;    // Writes to the eviction buffer
             tmp = eviction_buffer[j * 8];   // Reads the eviction buffer
         }
 
+        lfence();
         l2_latency[i] = measure_one_block_access_time((uint64_t)target_buffer);
     }
 
@@ -99,10 +100,11 @@ int main (int ac, char **av) {
         for (int j = 0; j < num_eviction_lines_l2; j++) {
             // Advances by 8 elements per iteration, resulting in the advancement of exactly 64 bytes;
             // ensures a one full cache line sweep per iteration
-            eviction_buffer[j * 8] = 1;    // Writes to the eviction buffer
+            eviction_buffer[j * 8] ^= 1;    // Writes to the eviction buffer
             tmp = eviction_buffer[j * 8];   // Reads the eviction buffer
         }
 
+        lfence();
         l3_latency[i] = measure_one_block_access_time((uint64_t)target_buffer);
     }
 
