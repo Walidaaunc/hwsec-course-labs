@@ -100,10 +100,6 @@ int main(int argc, char const *argv[]) {
             if (slow_fetch > 0 && slow_fetch <= L2_ASSOCIATIVITY / 2) {
                 frequency[shuffled_set]++;
             }
-
-            // Ensures all instructions from the Probe stage complete before the subsequent Prime stage begins
-            // This further improves flag detection accuracy by preventing out-of-order execution across iterations
-            asm volatile("cpuid" : : : "rax", "rbx", "rcx", "rdx");
         }
     }
 
