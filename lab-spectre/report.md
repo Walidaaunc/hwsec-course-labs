@@ -2,7 +2,7 @@
 
 **Given the attack plan above, how many addresses need to be flushed in the first step?**
 
-
+A total of 256 unique addresses must be flushed, matching the value defined by SHD_SPECTRE_LAB_SHARED_MEMORY_NUM_PAGES in labspectreipc.h. Since each page is 4096 bytes, the addresses are spaced 4096 bytes apart, with one address per page.
 
 ## 2-1
 

@@ -1,0 +1,5 @@
+Discussion Question 1
+A total of 256 unique addresses must be flushed, matching the value defined by SHD_SPECTRE_LAB_SHARED_MEMORY_NUM_PAGES in labspectreipc.h. Since each page is 4096 bytes, the addresses are spaced 4096 bytes apart, with one address per page.
+
+Discussion Question 2
+No, the attack would no longer work if the attacker and victim did not share a memory region. Transient execution attacks rely on observing side effects of speculatively executed instructions to leak information. A separate side-channel (such as cache timing) can then be used to infer the secret from those effects. In this scenario, the Flush+Reload technique specifically depends on shared memory between the kernel and the attacking process; without it, this specific attack would become obsolete.
