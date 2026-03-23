@@ -1,5 +1,11 @@
 Discussion Question 1
-A total of 256 unique addresses must be flushed, matching the value defined by SHD_SPECTRE_LAB_SHARED_MEMORY_NUM_PAGES in labspectreipc.h. Since each page is 4096 bytes, the addresses are spaced 4096 bytes apart, with one address per page.
+A total of 256 unique addresses must be flushed, as defined by SHD_SPECTRE_LAB_SHARED_MEMORY_NUM_PAGES in labspectreipc.h. With each page at 4096 bytes, addresses are spaced 4096 bytes apart, one per page.
 
 Discussion Question 2
-No, the attack would no longer work if the attacker and victim did not share a memory region. Transient execution attacks rely on observing side effects of speculatively executed instructions to leak information. A separate side-channel (such as cache timing) can then be used to infer the secret from those effects. In this scenario, the Flush+Reload technique specifically depends on shared memory between the kernel and the attacking process; without it, this specific attack would become obsolete.
+No, the attack would not work if the attacker and victim did not share memory. Transient execution attacks exploit the side effects of speculative instructions to leak data, which side channels like cache timing can expose. In this case, the Flush+Reload technique depends on shared memory between the kernel and the attacker. Without shared memory, the attack is rendered obsolete.
+
+Discussion Question 3
+In a real-world attack similar to Spectre v2, the attacker exploits indirect branch target predictions. This misleads the CPU into speculatively executing attacker-chosen code fragments, known as "gadgets." These gadgets typically perform operations that access sensitive, secret-dependent data. Spectre v2 relies on identifying small instruction sequences within the victim's code. The attacker leverages indirect branch mispredictions to speculatively chain these gadgets together (meaning the attacker directs the CPU to successively execute a series of chosen gadgets in order, building a custom data-extracting operation from these short code pieces). By controlling the CPU's speculative execution, the attacker can temporarily access sensitive information and encode it into a side channel. As a result, secret data is revealed during speculative execution.
+
+Discussion Question 4
+Surprisingly, training the branch predictor once was sufficient for the attack to succeed. This result is likely due to collecting 100 measurements per character and selecting the most frequent result, which reduced noise. Additionally, the code minimized C-level branching, except in the section that compares latency measurements and in the branches present in the original starter code.
