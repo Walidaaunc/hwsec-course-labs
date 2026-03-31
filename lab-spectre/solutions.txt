@@ -23,25 +23,25 @@ By controlling the CPU's speculative execution, the attacker can temporarily acc
 
 Surprisingly, training the branch predictor once was sufficient for the attack to succeed.
 
-This result is likely due to collecting several (100) measurements per character and selecting the most frequent result, which reduced noise. Additionally, the code minimized C-level branching, except in the section that compares latency measurements and in the branches present in the original starter code.
+This result is likely due to collecting several (10) measurements per character and selecting the most frequent result, which reduced noise. Additionally, the code minimized C-level branching, except in the section that compares latency measurements and in the branches present in the original starter code.
 
 =====================
 (Discussion Question 5)
 
-Our approach largely followed the same methodology as in the previous parts.
+Our approach largely followed the same methodology as in the previous parts:
 
 1) We began by evicting the entire 256-page memory region from the cache using clflush.
-2) Then, we invoked the victim function with the appropriate offset to leak a specific secret byte.
-3) Afterward, we reloaded the memory region and measured access times, using latency differences to infer the secret value.
-4) For each byte, we collected 100 measurements and selected the most frequently observed result as the final guess.
+2) Next, we invoked the victim function with the appropriate offset to leak a specific secret byte.
+3) We then reloaded the memory region and measured access times, using latency differences to infer the secret value.
+4) For each byte, we increased the number of measurements from 10 to 100 and selected the most frequently observed result as the final estimate.
 
-Similar to Part 2, training the branch predictor once was sufficient for the attack to succeed. However, a key difference in this part was the need to extend the speculative execution window.
+Similar to Part 2, a single training of the branch predictor was sufficient for the attack to succeed; however, we increased this to 10 iterations to improve robustness.
 
-To achieve this, we pressure-evicted the L3 cache so that part3_limit would not be cached. This increased memory access latency, thereby prolonging the speculation window. This step was necessary because the modified victim code in Part 3 restricts speculative execution by shortening the window.
+A key difference in this part was the need to extend the speculative execution window. To accomplish this, we pressure-evicted the L3 cache so that part3_limit would not remain cached. This increased memory access latency and, in turn, prolonged the speculation window. This step was necessary because the modified victim code in Part 3 restricts speculative execution by shortening this window.
 
-Additionally, unlike earlier parts, we observed that the leaked secret often terminated prematurely due to the incorrect inference of a null terminator. Despite this, the recovered prefix was usually correct. This behavior is likely due to SELECTED_SMALL_OFFSET being 0, which may correspond to a frequently cached ("hot") value. To reduce premature termination, we applied a heuristic: when a null byte was detected, its frequency was compared to that of the second most frequent element before confirming it as the string's endpoint. This approach improved the balance between execution time and minimizing false terminations.
+Additionally, unlike earlier parts, we observed that the leaked secret often terminated prematurely due to the incorrect inference of a null terminator. Despite this, the recovered prefix was usually correct. To mitigate premature termination, we applied a heuristic: when a null byte was detected, its frequency was compared to that of the second most frequent element before confirming it as the string's endpoint. This approach improved the balance between execution time and minimizing false terminations.
 
 =====================
 (Discussion Question 6)
 
-Porting the attack to a new machine requires identifying key microarchitectural parameters, such as the cache hit and miss timing threshold (e.g., the threshold separating L2 and L3 latency), the size of the last-level cache (L3), and the cache line size. These parameters are essential for reliably distinguishing between cached and uncached accesses and for constructing an effective cache eviction strategy. Particularly, the number of cache lines in the L3 cache is necessary to facilitate eviction, which often involves accessing approximately 2 times that number. All of this information can typically be obtained experimentally through timing tests and cache probing techniques on the target system, as demonstrated in Part 1 of Lab 2. For example, measuring memory access latencies can help infer cache thresholds. Additional techniques are also available to measure cache sizes without prior knowledge of the hardware specifications.
+Porting the attack to a new machine requires identifying key microarchitectural parameters, such as the cache hit and miss timing threshold (e.g., the threshold separating L2 and L3 latency), the size of the last-level cache (L3), and the cache line size. These parameters are essential for reliably distinguishing between cached and uncached accesses and for constructing an effective cache eviction strategy. Particularly, the number of cache lines in the L3 cache is necessary to facilitate eviction, which often involves accessing approximately 1.5 times that number. All of this information can typically be obtained experimentally through timing tests and cache probing techniques on the target system, as demonstrated in Part 1 of Lab 2. For example, measuring memory access latencies can help infer cache thresholds. Additional techniques are also available to measure cache sizes without prior knowledge of the hardware specifications.

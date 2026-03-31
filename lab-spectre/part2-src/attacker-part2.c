@@ -11,7 +11,7 @@
 #include "labspectre.h"
 #include "labspectreipc.h"
 
-#define NUMBER_OF_TRAINING_SAMPLES 100
+#define NUMBER_OF_TRIALS 10
 #define L2_L3_THRESHOLD 120     // 118 (Threshold from Lab 2: 1.5.txt) + 2
 #define SELECTED_SMALL_OFFSET 0
 
@@ -71,7 +71,7 @@ int run_attacker(int kernel_fd, char *shared_memory) {
         int frequency[SHD_SPECTRE_LAB_SHARED_MEMORY_NUM_PAGES];
         memset(frequency, 0, sizeof(frequency));
 
-        for (int i = 0; i < NUMBER_OF_TRAINING_SAMPLES; i++) {
+        for (int i = 0; i < NUMBER_OF_TRIALS; i++) {
             // Trains the branch predictor to favor the if branch by calling the method with a small offset
             call_kernel_part2(kernel_fd, shared_memory, SELECTED_SMALL_OFFSET);
 

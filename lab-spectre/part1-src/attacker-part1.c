@@ -11,7 +11,7 @@
 #include "labspectre.h"
 #include "labspectreipc.h"
 
-#define NUMBER_OF_TRAINING_SAMPLES 100
+#define NUMBER_OF_TRIALS 10
 #define L2_L3_THRESHOLD 120     // 118 (Threshold from Lab 2: 1.5.txt) + 2
 
 // Iterates through the frequency array to find which value has the highest count
@@ -73,7 +73,7 @@ int run_attacker(int kernel_fd, char *shared_memory) {
         int frequency[SHD_SPECTRE_LAB_SHARED_MEMORY_NUM_PAGES];
         memset(frequency, 0, sizeof(frequency));
 
-        for (int i = 0; i < NUMBER_OF_TRAINING_SAMPLES; i++) {
+        for (int i = 0; i < NUMBER_OF_TRIALS; i++) {
             // Evicts the entire 256-page memory region from cache using clflush
             for (int j = 0; j < SHD_SPECTRE_LAB_SHARED_MEMORY_NUM_PAGES; j++) {
                 uintptr_t base_address = (uintptr_t) shared_memory;
