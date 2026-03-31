@@ -68,7 +68,7 @@ int run_attacker(int kernel_fd, char *shared_memory) {
         // Use "call_kernel_part1" to interact with the kernel module
         // Find the value of leaked_byte for offset "current_offset"
 
-        // Stores the frequency of each inferred value within a 100-sample window to reduce noise
+        // Stores the frequency of each inferred value within a 10-sample window to reduce noise
         // by selecting the most frequent value
         int frequency[SHD_SPECTRE_LAB_SHARED_MEMORY_NUM_PAGES];
         memset(frequency, 0, sizeof(frequency));

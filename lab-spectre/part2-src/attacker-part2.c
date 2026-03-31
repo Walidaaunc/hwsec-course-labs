@@ -66,7 +66,7 @@ int run_attacker(int kernel_fd, char *shared_memory) {
 
         // [Part 2]- Fill this in!
 
-        // Stores the frequency of each inferred value within a 100-sample window to reduce noise
+        // Stores the frequency of each inferred value within a 10-sample window to reduce noise
         // by selecting the most frequent value
         int frequency[SHD_SPECTRE_LAB_SHARED_MEMORY_NUM_PAGES];
         memset(frequency, 0, sizeof(frequency));
