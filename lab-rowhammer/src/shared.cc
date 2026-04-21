@@ -26,6 +26,18 @@ void * allocated_mem;
 void setup_PPN_VPN_map(void * mem_map,
                        std::map<uint64_t, uint64_t> &PPN_VPN_map) {
     // TODO: Exercise 1-3
+    uint64_t base_address = (uint64_t) mem_map; // Base address of the reverse page table (mem_map)
+    uint64_t reverse_page_table_size = 2ULL * 1024 * 1024 * 1024;  // Reverse page table spans a 2 GB region
+
+    // Iterates over 2 MB virtual pages
+    for (uint64_t offset = 0; offset < reverse_page_table_size; offset += HUGE_PAGE_SIZE) {
+        uint64_t virtual_address = base_address + offset;
+        uint64_t physical_address = virt_to_phys(virtual_address);
+
+        // Uses 2 MB page granularity: dropping the lower 21 bits
+        // to map physical frame number (PFN) to virtual page number (VPN)
+        PPN_VPN_map[physical_address >> 21] = virtual_address >> 21;
+    }
 }
 
 /*
@@ -79,13 +91,22 @@ uint64_t virt_to_phys(uint64_t virt_addr) {
     if ((pagemap = fopen("/proc/self/pagemap", "r"))) {
         if (lseek(fileno(pagemap), file_offset, SEEK_SET) == file_offset) {
             if (fread(&entry, sizeof(uint64_t), 1, pagemap)) {
-                if (entry & (1ULL << 63)) {
-                    uint64_t phys_page_number = entry & ((1ULL << 54) - 1);
+                if (entry & (1ULL << 63)) { // Bit 63 indicates whether the page is present in memory
+                    uint64_t phys_page_number = entry & ((1ULL << 54) - 1); // Extracts bits 0-53 from the entry
                     // TODO: Exercise 1-1
                     // Using the extracted physical page number,
                     // derive the physical address
-                    phys_addr = 0;
-                } 
+
+                    // Each page is 4 KB, so shifting the page number left by 12 bits computes
+                    // the base physical address
+                    uint64_t base_address = phys_page_number << 12;
+
+                    // Extracts the page offset (lower 12 bits) from the virtual address
+                    uint64_t page_offset = virt_addr & 0xFFF;
+
+                    // Constructs the physical address by adding the page offset to the base address
+                    phys_addr = base_address + page_offset;
+                }
             }
         }
         fclose(pagemap);
@@ -108,7 +129,27 @@ uint64_t virt_to_phys(uint64_t virt_addr) {
 
 uint64_t phys_to_virt(uint64_t phys_addr) {
     // TODO: Exercise 1-4
-    return 0;
+
+    // Extracts the physical frame number (PFN) from the physical address
+    // by removing the 21-bit offset within the 2 MB page
+    uint64_t physical_frame_number = phys_addr >> 21;
+
+    uint64_t offset = phys_addr & 0x1FFFFF; // Extract the offset within the 2 MB page (lower 21 bits)
+
+    // Attempts a reverse lookup: physical frame -> virtual page
+    auto it = PPN_VPN_map.find(physical_frame_number);
+    if (it == PPN_VPN_map.end()) {
+        return 0;   // No reverse mapping exists
+    }
+
+    uint64_t virtual_page_number = it->second;  // The VPN is the second element in the pair
+
+    // Combines the virtual page number with the offset within the 2 MB page
+    // by shifting the VPN left by 21 bits and adding the 21-bit page offset.
+    // According to the assignment write-up, the lower 12 bits (representing the 4 KB offset)
+    // remain unchanged. The upper 9 bits of the 2 MB offset are effectively treated as part
+    // of the page number when working at the 2 MB page granularity and do not require translation.
+    return (virtual_page_number << 21) + offset;
 }
 
 
@@ -143,7 +184,27 @@ char* get_rand_addr(size_t buf_size)
  */
 uint64_t measure_bank_latency(volatile char *addr_A, volatile char *addr_B) {
     // TODO: Exercise 2-2
-    return 0; 
+
+    uint64_t start, end;
+    unsigned char tmp;
+
+    // Evicts the targeted addresses from the cache and moves them to DRAM,
+    // ensuring that subsequent accesses to those addresses are served from DRAM
+    clflush((void *) addr_A);
+    clflush((void *) addr_B);
+
+    mfence(); // Ensures that all memory operations complete before starting the timing measurement
+
+    start = get_time();   // Starts the timer
+
+    // Performs read operations to bring the data into the L1 cache
+    tmp = *addr_A;
+    tmp += *addr_B;
+
+    mfence(); // Ensures that all memory operations complete before finishing the timing measurement
+
+    end = get_time(); // Stops the timer
+    return (end - start);   // Computes the time taken to access the two addresses from DRAM
 }
 
 /*

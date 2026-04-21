@@ -88,9 +88,9 @@ static inline void one_block_access(uint64_t addr)
 // so that the next time the line is accessed, it will be fetched from DRAM
 // Details in https://www.felixcloutier.com/x86/clflush
 // The "memory" at the end of the line ask compiler not reorder memory loads
-// static inline void clflush(void *v) {
-//     asm volatile ("clflush (%0)": : "r" (v) : "memory");
-// }
+static inline void clflush(void *v) {
+     asm volatile ("clflush (%0)": : "r" (v) : "memory");
+}
 
 static inline __attribute__((always_inline)) void clflush(volatile void *p)
 {

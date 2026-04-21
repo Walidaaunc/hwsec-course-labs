@@ -18,7 +18,22 @@ uint32_t genParity(uint32_t data) {
     uint32_t parity = 0;
 
     // TODO: Exercise 5-2, Generate the parity bits for the data
+    uint8_t p0 = getBit(data, 15) ^ getBit(data, 13) ^ getBit(data, 11) ^ getBit(data, 10) ^ getBit(data, 8) ^
+                getBit(data, 6) ^ getBit(data, 4) ^ getBit(data, 3) ^ getBit(data, 1) ^ getBit(data, 0);
+    uint8_t p1 = getBit(data, 13) ^ getBit(data, 12) ^ getBit(data, 10) ^ getBit(data, 9) ^ getBit(data, 6) ^
+                    getBit(data, 5) ^ getBit(data, 3) ^ getBit(data, 2) ^ getBit(data, 0);
+    uint8_t p2 = getBit(data, 15) ^ getBit(data, 14) ^ getBit(data, 10) ^ getBit(data, 9) ^ getBit(data, 8) ^
+                        getBit(data, 7) ^ getBit(data, 3) ^ getBit(data, 2) ^ getBit(data, 1);
+    uint8_t p3 = getBit(data, 10) ^ getBit(data, 9) ^ getBit(data, 8) ^ getBit(data, 7) ^ getBit(data, 6) ^
+                            getBit(data, 5) ^ getBit(data, 4);
+    uint8_t p4 = getBit(data, 15) ^ getBit(data, 14) ^ getBit(data, 13) ^ getBit(data, 12) ^ getBit(data, 11);
+    uint8_t p5 = getBit(data, 15) ^ getBit(data, 14) ^ getBit(data, 13) ^ getBit(data, 12) ^ getBit(data, 11) ^
+                    getBit(data, 10) ^ getBit(data, 9) ^ getBit(data, 8) ^ getBit(data, 7) ^ getBit(data, 6) ^
+                    getBit(data, 5) ^ getBit(data, 4) ^ getBit(data, 3) ^ getBit(data, 2) ^ getBit(data, 1) ^
+                    getBit(data, 0) ^ p0 ^ p1 ^ p2 ^ p3 ^ p4;
     
+    parity = (p5 << 5) | (p4 << 4) | (p3 << 3) | (p2 << 2) | (p1 << 1) | p0;
+
     return parity;
 }
 
@@ -34,13 +49,31 @@ struct hamming_result findHammingErrors(uint32_t encoded) {
     uint32_t regenParity = genParity(decoded.data);
 
     // TODO: Exercise 5-4, Compute the syndrome
-    uint32_t syndrome = 0;
+    uint32_t syndrome = (recordedParity & 0x1F) ^ (regenParity & 0x1F); // XORs the parity bits
 
     // TODO: Exercise 5-4, Compute P5 Error bit
-    uint32_t P5_Error_bit = 0;
+    uint32_t recordedData = decoded.data;
+    uint32_t P5_Error_bit = getBit(recordedData, 15) ^ getBit(recordedData, 14) ^ getBit(recordedData, 13) ^
+                            getBit(recordedData, 12) ^ getBit(recordedData, 11) ^ getBit(recordedData, 10) ^
+                            getBit(recordedData, 9) ^ getBit(recordedData, 8) ^ getBit(recordedData, 7) ^
+                            getBit(recordedData, 6) ^ getBit(recordedData, 5) ^ getBit(recordedData, 4) ^
+                            getBit(recordedData, 3) ^ getBit(recordedData, 2) ^ getBit(recordedData, 1) ^
+                            getBit(recordedData, 0) ^ getBit(recordedParity, 5) ^ getBit(recordedParity, 4) ^
+                            getBit(recordedParity, 3) ^ getBit(recordedParity, 2) ^ getBit(recordedParity, 1) ^
+                            getBit(recordedParity, 0);
  
     // TODO: Exercise 5-4, Determine the error type
     _ERROR_TYPE error = NO_ERROR;
+
+    if (syndrome == 0 && P5_Error_bit == 0) {
+        error = NO_ERROR;
+    } else if (syndrome != 0 && P5_Error_bit == 1) {
+        error = SINGLE_ERROR;
+    } else if (syndrome != 0 && P5_Error_bit == 0) {
+        error = DOUBLE_ERROR;
+    } else if (syndrome == 0 && P5_Error_bit == 1) {
+        error = PARITY_ERROR;
+    }
     
     return {error, syndrome};
 }
@@ -54,6 +87,22 @@ uint32_t verifyAndRepair(uint32_t encoded) {
 
     // TODO: Exercise 5-4, If the error type is correctable, correct it here!
     uint32_t out = encoded;
+
+    // Verifies if there is an error and if it can be corrected
+    if (result.error == SINGLE_ERROR) {
+        // The syndrome identifies the location of the flipped bit
+        unsigned int positionOfFlippedBit = 0;
+
+        // Converts the syndrome from binary to decimal
+        for (int i = 0; i < 5; i++) {
+            positionOfFlippedBit |= (getBit(result.syndrome, i) << i);
+        }
+
+        out = flipBit(out, positionOfFlippedBit - 1); // Fixes the bit at the flipped position (using a 0-based index)
+    } else if (result.error == PARITY_ERROR) {
+        // If a parity error occurs (P5 bit flipped), only the P5 bit needs to be flipped
+        out = flipBit(out, 21); // P5 is located at position 21 (0-based index)
+    }
 
     return out;
 }

@@ -11,12 +11,9 @@
 #define BANKS 16
 #define CONSISTENCY_RATE 0.95
 // TODO: Threshold derived in part2
-#define THRESHOLD 1000 
+#define THRESHOLD 416   //  From Part 2
 #define POOL_SIZE 1000
 #define ROUNDS  100
-
-
-
 
 void print_bins(const std::array<std::vector<uint64_t>, BANKS>& bins) {
     for (size_t i = 0; i < BANKS; i++) {
@@ -54,6 +51,47 @@ uint64_t median(uint64_t* vals, size_t size) {
 std::array<std::vector<uint64_t>, BANKS> bin_rows(uint64_t starting_addr, uint64_t final_addr) {
     // TODO - Exercise 3-1
     std::array<std::vector<uint64_t>, BANKS> bins;
+    int bins_used = 0;  // Tracks the number of bins accumulated/instantiated so far
+
+    // Iterates from starting_addr (inclusive) to final_addr (exclusive), stepping by ROW_STRIDE (2^17).
+    // This ensures each accessed address maps to a different row than its neighboring addresses.
+    for (uint64_t current_address = starting_addr; current_address < final_addr; current_address += ROW_STRIDE) {
+        // Tracks whether a suitable bin has been found for the current address
+        bool found_appropriate_bin = false;
+
+        for (int bin = 0; bin < bins_used; bin++) { // Iterates over all instantiated bins
+            uint64_t candidate_address = bins.at(bin).at(0);    // Selects the first element as the candidate address
+
+            // A buffer to store latency measurements between the current address
+            // and the candidate address from the current bin
+            uint64_t measured_latencies[ROUNDS];
+
+            // Collects 100 latency measurements
+            for (int measurement = 0; measurement < ROUNDS; measurement++) {
+                measured_latencies[measurement] =
+                    measure_bank_latency((char *)candidate_address, (char *)current_address);
+            }
+
+            // Computes the median latency to filter out noises
+            uint64_t median_latency = median(measured_latencies, ROUNDS);
+
+            // A high median latency indicates a bank conflict,
+            // meaning the current and candidate addresses map to the same bank
+            if (median_latency >= THRESHOLD) {
+                bins.at(bin).push_back(current_address);
+                found_appropriate_bin = true;
+                break;
+            }
+        }
+
+        // If no suitable bin was found and there are unused bins available,
+        // a new bin will be created and the current address will be placed in it
+        if (!found_appropriate_bin && bins_used < BANKS) {
+            bins.at(bins_used).push_back(current_address);
+            bins_used++;
+        }
+    }
+
     return bins;
 }
 
