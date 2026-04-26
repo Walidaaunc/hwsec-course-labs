@@ -66,7 +66,7 @@ uint64_t hammer_addresses(uint64_t vict, uint64_t attA, uint64_t attB, uint64_t 
     mfence();
 
     for (uint64_t hammer = 0; hammer < HAMMERS_PER_ITER; hammer++) {
-        // Accesses rows to trigger DRAM row activations (one cache line access is sufficient)
+        // Triggers DRAM row activations (one cache line access is sufficient)
         *a_row_base;
         *b_row_base;
 
