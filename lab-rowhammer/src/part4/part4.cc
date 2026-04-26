@@ -59,7 +59,7 @@ uint64_t hammer_addresses(uint64_t vict, uint64_t attA, uint64_t attB, uint64_t 
             clflush((void*)(b_row_base + i));
 
             // One cache line worth of data has been mapped within the target row/bank
-            bytes_mapped +=CACHELINE_SIZE;
+            bytes_mapped += CACHELINE_SIZE;
         }
     }
 
