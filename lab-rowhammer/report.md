@@ -51,9 +51,9 @@ Increasing the sample size to 100,000 in part 2.cc produced a distinctly bimodal
 
 Running part3.cc with the default ROUNDS value of 100 and a THRESHOLD value of 416 (as established in part 2) resulted in the program identifying function 0 as the correct one in all 10 trials.
 
-Applying function 0 maps each of the 16 addresses from part 2 to a unique 4-bit value, corresponding to a distinct bank. A Python script was constructed in the part 3 directory, which confirms that each address derived in part 2 yields a unique output when processed by function 0.
+Function 0 assigns each of the 16 candidate addresses identified in part 2 to a distinct memory bank. Notably, the candidate address **0b 1001 0110 1110 1110 0111 0000 0000 0000 (0x96EE7000)** is mapped to the same bank (bank 0110) as the victim address.
 
-If the question specifically requests identification of the candidate address that maps to the same bank as the victim address, the address **0b 1001 0110 1110 1110 0111 0000 0000 0000 (0x96EE7000)** corresponds to bank 0110, matching the victim's bank.
+A Python script located in the part 3 directory verifies that each candidate address derived in part 2 maps to a unique bank when processed by function 0. The script also confirms that the candidate address 0x96EE7000 is mapped to the same bank as the victim address 0x96EC3000.
 
 ## 4-2
 
