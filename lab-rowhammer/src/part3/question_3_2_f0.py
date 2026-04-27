@@ -1,3 +1,5 @@
+victim_address = "0b 1001 0110 1110 1100 0011 0000 0000 0000"
+
 # The candidate addresses generated in Discussion Question 2-1
 candidate_addresses = [
     "0b 1001 0110 1110 1110 0001 0000 0000 0000",
@@ -22,9 +24,9 @@ candidate_addresses = [
 banks = {}
 
 # Implements function 0
-def run_f0(candidate_address):
-    # Removes spaces and the "0b" prefix, then converts candidate_address to an integer
-    binary = int(candidate_address.replace(" ", "").replace("0b", ""), 2)
+def run_f0(address):
+    # Removes spaces and the "0b" prefix, then converts address to an integer
+    binary = int(address.replace(" ", "").replace("0b", ""), 2)
 
     # Inner helper function to extract the n-th bit
     def b(n):   # (e.g., LSB = b(0))
@@ -44,9 +46,11 @@ def run_f0(candidate_address):
     key = f"{bit_0}{bit_1}{bit_2}{bit_3}"
 
     # Appends the address to the corresponding bank group
-    banks.setdefault(key, []).append(candidate_address)
+    banks.setdefault(key, []).append(address)
 
 if __name__ == "__main__":
+    run_f0(victim_address)
+
     for candidate_address in candidate_addresses:
         run_f0(candidate_address)
 
