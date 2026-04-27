@@ -81,7 +81,9 @@ From the gathered results, it appears that striped data patterns (1-0-1 or 0-1-0
 
 **When a single bit flip is detected, describe how Hamming(22,16) can correct this error.**
 
-In the case of a single-bit flip in Hamming(22,16), the system computes the syndrome by XORing the extracted parity bits (P0-P4) with the reconstructed parity bits derived from the data bits (D0-D15). A non-zero syndrome identifies the position of the flipped bit. The overall parity is subsequently computed by XORing all 22 bits; a result of 1 confirms the presence of a single-bit error. The system corrects the error by flipping the bit at the position indicated by the syndrome. After correction, both the syndrome and overall parity are recalculated, and both values should be zero, confirming successful error correction.
+In the case of a single-bit flip in Hamming(22,16), the system computes the syndrome by XORing the extracted parity bits (P0-P4) with the reconstructed parity bits derived from the data bits (D0-D15). A non-zero syndrome identifies the position of the flipped bit. The overall parity is subsequently computed by XORing all 22 bits; a result of 1 confirms the presence of a single-bit error. The system corrects the error by flipping the bit at the position indicated by the syndrome.
+
+However, if the syndrome is 0 and the overall parity bit is 1, this indicates an error in the overall parity bit (P5), which can be corrected by toggling P5. In all other configurations of the syndrome and parity, the error cannot be corrected, or the data may already be correct.
 
 ## 5-5
 
